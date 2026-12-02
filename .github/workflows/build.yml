@@ -1,0 +1,46 @@
+name: Build VoodooI2C
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Clone VoodooI2C source with submodules
+        run: |
+          git clone --recursive https://github.com/VoodooI2C/VoodooI2C.git
+          cd VoodooI2C
+          git clone https://github.com/acidanthera/MacKernelSDK.git
+
+      - name: Build Release
+        run: |
+          cd VoodooI2C
+          xcodebuild -workspace VoodooI2C.xcworkspace \
+            -scheme VoodooI2C \
+            -configuration Release \
+            -derivedDataPath build \
+            MACOSX_DEPLOYMENT_TARGET=14.0 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Collect kexts
+        run: |
+          mkdir -p output
+          cp -r VoodooI2C/build/Build/Products/Release/*.kext output/
+          ls -la output
+
+      - name: Zip artifacts
+        run: |
+          cd output
+          zip -r VoodooI2C-latest.zip *.kext
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoodooI2C-kext
+          path: output/VoodooI2C-latest.zip
