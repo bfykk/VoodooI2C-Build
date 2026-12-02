@@ -1,0 +1,35 @@
+name: Publish Official VoodooI2C Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-official.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download upstream official RELEASE package
+        run: |
+          mkdir -p release
+          curl -L --fail -o release/VoodooI2C-2.9.1-RELEASE.zip \
+            https://github.com/VoodooI2C/VoodooI2C/releases/download/v2.9.1/VoodooI2C-2.9.1-RELEASE.zip
+          ls -lh release/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.9.1
+          name: VoodooI2C 2.9.1 (official stable)
+          body: |
+            官方稳定版 v2.9.1，镜像自上游 Release，未重新编译。
+
+            上游发布页: https://github.com/VoodooI2C/VoodooI2C/releases/tag/v2.9.1
+          files: release/VoodooI2C-2.9.1-RELEASE.zip
+          make_latest: true
+          prerelease: false
