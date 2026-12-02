@@ -1,10 +1,13 @@
-name: Build VoodooI2C
+name: Build and Release VoodooI2C
 
 on:
   workflow_dispatch:
   schedule:
     # 每 10 天 03:30 UTC 自动触发；GitHub Actions 定时任务为近似调度
     - cron: '30 3 */10 * *'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -42,7 +45,21 @@ jobs:
           cd output
           zip -r VoodooI2C-latest.zip *.kext
 
-      - name: Upload artifact
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: VoodooI2C latest build
+          body: |
+            Auto-built from VoodooI2C master branch.
+
+            - Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            - Built at: ${{ github.run_created_at }}
+          files: output/VoodooI2C-latest.zip
+          make_latest: true
+          prerelease: true
+
+      - name: Upload Actions artifact
         uses: actions/upload-artifact@v4
         with:
           name: VoodooI2C-kext
