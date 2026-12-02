@@ -1,6 +1,8 @@
 name: Build and Release VoodooI2C
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     # 每 10 天 03:30 UTC 自动触发；GitHub Actions 定时任务为近似调度
